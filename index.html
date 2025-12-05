@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard — Plataforma</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  
+  <div id="toast"></div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+  <div id="modal" class="modal hidden">
+    <button class="close-btn" id="close-modal">&times;</button>
+    <div id="modal-body">
+      </div>
+  </div>
+
+  <div class="app-container">
+
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">NC</div>
+        <div>
+          <div class="logo-text">NextCode</div>
+          <div class="subtle">Admin Dashboard</div>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="hamburger icon-btn" id="btn-toggle-nav">☰</button>
+        <button id="refresh-data" class="btn small">Atualizar</button>
+      </div>
+
+      <nav class="nav-block">
+        <ul class="nav-menu">
+          <li data-route="dashboard" class="active"><i class="fa-solid fa-chart-line"></i> Visão Geral</li>
+          <li data-route="courses"><i class="fa-solid fa-graduation-cap"></i> Cursos</li>
+          <li data-route="challenges"><i class="fa-solid fa-flask-vial"></i> Desafios</li>
+          <li data-route="users"><i class="fa-solid fa-users"></i> Usuários</li>
+          <li data-route="system"><i class="fa-solid fa-server"></i> Sistema</li>
+        </ul>
+      </nav>
+
+      <button id="download-report" class="btn"><i class="fa-solid fa-download"></i> Relatório</button>
+    </aside>
+
+    <main class="main-content">
+      
+      <section id="view-dashboard" class="view active">
+        <header><h2>Visão Geral (U.S.)</h2><p class="subtle">Métricas de desempenho e atividade.</p></header>
+        
+        <div class="kpi-grid grid-3">
+          <div class="kpi-card" data-route="courses">
+            <span class="kpi-label">Cursos Ativos</span>
+            <strong id="kpi-courses">0</strong>
+          </div>
+          <div class="kpi-card" data-route="users">
+            <span class="kpi-label">Total de Usuários</span>
+            <strong id="kpi-users">0</strong>
+          </div>
+          <div class="kpi-card" data-route="challenges">
+            <span class="kpi-label">Desafios Publicados</span>
+            <strong id="kpi-challenges">0</strong>
+          </div>
+        </div>
+        
+        <div class="grid-2">
+          <div class="card chart-card">
+            <h4>Inscrições por Curso (US 5)</h4>
+            <canvas id="chart-enrollments"></canvas>
+            <button id="refresh-chart" class="btn small" style="margin-top:10px;"><i class="fa-solid fa-sync"></i> Recarregar Gráfico</button>
+          </div>
+          <div class="card chart-card">
+            <h4>Atividade Semanal (US 5)</h4>
+            <canvas id="chart-users"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Logs Recentes</h4>
+          <ul id="logs-list"></ul>
+        </div>
+      </section>
+
+      <section id="view-courses" class="view">
+        <header><h2>Gerenciamento de Cursos (U.S.)</h2><p class="subtle">Publique, edite e organize os conteúdos.</p></header>
+        <div class="card" style="display:flex; justify-content:space-between; gap:10px">
+          <button id="btn-new-course" class="btn"><i class="fa-solid fa-plus"></i> Criar Curso</button>
+          <input id="filter-course" class="search" placeholder="Buscar curso..." />
+        </div>
+        <div class="card">
+          <table id="table-courses" class="table">
+            <thead><tr><th>Título</th><th>Publicado</th><th>Inscrições</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-challenges" class="view">
+        <header><h2>Publicação de Desafios (U.S.)</h2><p class="subtle">Gerencie os exercícios de código.</p></header>
+        <div class="card" style="display:flex; justify-content:space-between; gap:10px">
+          <button id="btn-new-challenge" class="btn"><i class="fa-solid fa-plus"></i> Criar Desafio</button>
+          <input id="filter-challenge" class="search" placeholder="Buscar desafio..." />
+        </div>
+        <div class="card">
+          <table id="table-challenges" class="table">
+            <thead><tr><th>Título</th><th>Nível</th><th>Testes</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-users" class="view">
+        <header><h2>Gerenciamento de Perfis(U.S.)</h2><p class="subtle">Controle o acesso e permissões dos usuários.</p></header>
+        <div class="card" style="display:flex; justify-content:space-between; gap:10px">
+          <button id="btn-new-user" class="btn"><i class="fa-solid fa-plus"></i> Criar usuário</button>
+          <input id="filter-user" class="search" placeholder="Buscar usuário..." />
+        </div>
+        <div class="card">
+          <table id="table-users" class="table">
+            <thead><tr><th>Nome</th><th>Email</th><th>Status</th><th>Role</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-system" class="view">
+        <header><h2>Gerenciamento do Sistema(U.S.)</h2><p class="subtle">Status, logs e configurações.</p></header>
+        <div class="grid-2">
+            <div class="card">
+              <h4>Status Geral (US 4)</h4>
+              <p id="system-status">OK</p>
+              <button id="btn-run-maintenance" class="btn small"><i class="fa-solid fa-wrench"></i> Executar manutenção</button>
+            </div>
+            <div class="card">
+              <h4>Configurações (US 4)</h4>
+              <label style="display:flex; align-items:center; gap:10px">
+                <input type="checkbox" id="cfg-maintenance" /> Modo manutenção
+              </label>
+              <button id="btn-save-config" class="btn small" style="margin-top:10px"><i class="fa-solid fa-save"></i> Salvar Configurações</button>
+            </div>
+        </div>
+        <div class="card">
+          <h4>Logs do Sistema (US 4)</h4>
+          <ul id="system-logs" class="log-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
